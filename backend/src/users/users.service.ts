@@ -22,6 +22,7 @@ export class UsersService {
     email: string,
     password: string,
     name: string,
+    req: Request,
     res: Response,
   ): Promise<PublicUserDTO> {
     const normalizedEmail = email?.trim().toLowerCase();
@@ -51,13 +52,14 @@ export class UsersService {
       role: 'user',
     });
 
-    this.startSession(user.id, res);
+    this.startSession(user.id, req, res);
     return this.toPublicUser(user);
   }
 
   async login(
     email: string,
     password: string,
+    req: Request,
     res: Response,
   ): Promise<PublicUserDTO> {
     const normalizedEmail = email?.trim().toLowerCase();
@@ -73,7 +75,7 @@ export class UsersService {
       throw new UnauthorizedException('Неверный email или пароль');
     }
 
-    this.startSession(user.id, res);
+    this.startSession(user.id, req, res);
     return this.toPublicUser(user);
   }
 
@@ -88,8 +90,8 @@ export class UsersService {
     return this.toPublicUser(user);
   }
 
-  endSession(res: Response): void {
-    res.clearCookie(COOKIE_NAME, { path: '/' });
+  endSession(req: Request, res: Response): void {
+    res.clearCookie(COOKIE_NAME, this.cookieOptions(req));
   }
 
   userIdFromRequest(req: Request): string {
@@ -121,18 +123,39 @@ export class UsersService {
     };
   }
 
-  private startSession(userId: string, res: Response): void {
+  private startSession(userId: string, req: Request, res: Response): void {
     const token = jwt.sign({ sub: userId }, JWT_SECRET, {
       expiresIn: SESSION_TTL_MS / 1000,
     });
 
     res.cookie(COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: false,
-      path: '/',
+      ...this.cookieOptions(req),
       maxAge: SESSION_TTL_MS,
     });
+  }
+
+  // Фронтенд и backend на Render живут на разных доменах, поэтому cookie
+  // должна быть cross-site (SameSite=None) и только по HTTPS.
+  // За Nginx/прокси Render реальный протокол приходит в X-Forwarded-Proto.
+  private cookieOptions(req: Request): {
+    httpOnly: boolean;
+    sameSite: 'lax' | 'none';
+    secure: boolean;
+    path: string;
+  } {
+    const forwarded = req.headers['x-forwarded-proto'];
+    const protocol =
+      (Array.isArray(forwarded) ? forwarded[0] : forwarded)
+        ?.split(',')[0]
+        .trim() ?? req.protocol;
+    const secure = protocol === 'https';
+
+    return {
+      httpOnly: true,
+      sameSite: secure ? 'none' : 'lax',
+      secure,
+      path: '/',
+    };
   }
 
   private readCookie(req: Request, name: string): string | undefined {

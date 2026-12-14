@@ -82,16 +82,74 @@ npm run dev:stop
 Остальная архитектура не меняется: backend по-прежнему общается с хранилищем
 только по HTTP.
 
-## Production и префикс `/api`
+## Адрес API и окружения
 
-В dev-режиме фронтенд обращается к `http://localhost:3000`, а в production-сборке
-использует префикс `/api`: Nginx срезает его и проксирует на NestJS, поэтому
-эндпоинты backend (`/users/...`, `/products/...`, `/recipes/...`) не меняются.
-Префикс нужен, чтобы `/products` и `/recipes` оставались клиентскими маршрутами
-Angular, а не уходили в API при обновлении страницы. Конфиг Nginx лежит в
-`deploy/nginx/recipe-app.conf`.
+Адрес backend задаётся в `Angular/src/environments/`:
 
-## Деплой на Oracle Cloud
+- `environment.ts` — dev, `apiUrl: 'http://localhost:3000'` (используется `ng serve`);
+- `environment.production.ts` — production, сейчас
+  `apiUrl: 'https://recipe-api.onrender.com'`.
+
+`angular.json` в конфигурации `production` подменяет первый файл вторым
+(`fileReplacements`), поэтому `ng build` всегда берёт продовый адрес, а
+`http.ts` просто читает `environment.apiUrl`.
+
+Если сервис в Render называется иначе — меняется одна строка в
+`environment.production.ts`, затем коммит и пуш.
+
+## Деплой на Render
+
+Два сервиса из одного репозитория.
+
+### Static Site (фронтенд)
+
+| Поле | Значение |
+| --- | --- |
+| Root Directory | `Angular` |
+| Build Command | `npm ci && npm run build` |
+| Publish Directory | `dist/recipe-app/browser` |
+
+После создания обязательно добавить в **Redirects/Rewrites**:
+
+| Source | Destination | Action |
+| --- | --- | --- |
+| `/*` | `/index.html` | Rewrite |
+
+Без этого обновление страницы на `/products` или `/recipes` даст 404 —
+маршруты Angular обрабатываются на клиенте.
+
+### Web Service (backend)
+
+| Поле | Значение |
+| --- | --- |
+| Root Directory | `backend` |
+| Build Command | `npm ci && npm run build` |
+| Start Command | `npm run start:prod` |
+
+Переменные окружения:
+
+- `JWT_SECRET` — случайная строка;
+- `CORS_ORIGINS` — адрес сайта, например `https://recipe-app.onrender.com`
+  (если не задан, разрешены `http://localhost:4200` и
+  `https://recipe-app.onrender.com`);
+- `PORT` подставляет сам Render, `main.ts` его читает.
+
+Backend читает данные из json-server по `JSON_SERVER_URL` (по умолчанию
+`http://localhost:3001`). На Render json-server нужно запускать в том же
+сервисе или отдельно и указывать его адрес в `JSON_SERVER_URL`.
+
+### Cookie при разных доменах
+
+Фронтенд и backend на Render — разные домены, поэтому cookie сессии ставится
+как `SameSite=None; Secure`. Признак HTTPS backend определяет по заголовку
+`X-Forwarded-Proto`, который проставляет прокси Render, — вручную ничего
+переключать не нужно. Локально по HTTP остаётся `SameSite=Lax`.
+
+## Альтернатива: Oracle Cloud + Nginx
+
+Вариант с одним сервером: Nginx отдаёт статику Angular и проксирует `/api/`
+на NestJS, поэтому в `Angular/src/environments/environment.production.ts`
+перед сборкой нужно поставить `apiUrl: '/api'`.
 
 Расчёт на Ubuntu 24.04, shape `VM.Standard.A1.Flex` (Always Free), публичный IPv4.
 
@@ -154,6 +212,7 @@ bash deploy/deploy.sh
 
 ### HTTPS
 
-Пока сайт работает по HTTP, cookie ставится с `secure: false` — иначе браузер
-молча не сохранит её и вход перестанет работать. После подключения домена и
-Certbot включите `secure: true` и запускайте API с `NODE_ENV=production`.
+На Oracle без TLS cookie ставится с `secure: false` (backend определяет это по
+`X-Forwarded-Proto`), иначе браузер молча не сохранит её и вход перестанет
+работать. После подключения домена и Certbot достаточно проксировать HTTPS —
+`Secure` включится автоматически.

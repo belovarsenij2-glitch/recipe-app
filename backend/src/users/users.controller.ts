@@ -9,17 +9,19 @@ export class UsersController {
   @Post('register')
   register(
     @Body() body: { email: string; password: string; name: string },
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.users.register(body.email, body.password, body.name, res);
+    return this.users.register(body.email, body.password, body.name, req, res);
   }
 
   @Post('login')
   login(
     @Body() body: { email: string; password: string },
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    return this.users.login(body.email, body.password, res);
+    return this.users.login(body.email, body.password, req, res);
   }
 
   @Get('me')
@@ -28,8 +30,11 @@ export class UsersController {
   }
 
   @Post('logout')
-  logout(@Res({ passthrough: true }) res: Response) {
-    this.users.endSession(res);
+  logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    this.users.endSession(req, res);
     return { ok: true };
   }
 }
