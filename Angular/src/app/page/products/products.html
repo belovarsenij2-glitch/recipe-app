@@ -1,0 +1,39 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Мои продукты</h1>
+      <p class="muted">
+        Отметьте, что есть дома — подберём подходящие рецепты.
+      </p>
+    </div>
+    <a class="primary-link" routerLink="/recipes">Что приготовить →</a>
+  </header>
+
+  @for (group of groups(); track group.category) {
+    <section class="group">
+      <h2>{{ group.category }}</h2>
+
+      <div class="product-grid">
+        @for (product of group.products; track product.id) {
+          <label class="product" [class.checked]="isMine(product.id)">
+            <input
+              type="checkbox"
+              [checked]="isMine(product.id)"
+              (change)="toggle(product.id)"
+            />
+            <span class="product-info">
+              <span class="product-name">{{ product.name }}</span>
+              <span class="kbju">
+                100 г: {{ product.nutrition.calories }} ккал · Б
+                {{ product.nutrition.protein }} · Ж {{ product.nutrition.fat }}
+                · У {{ product.nutrition.carbs }}
+              </span>
+            </span>
+          </label>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="muted">Загрузка продуктов…</p>
+  }
+</div>

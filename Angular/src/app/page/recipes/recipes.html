@@ -1,0 +1,179 @@
+<div class="page">
+  <header class="page-head">
+    <div>
+      <h1>Что приготовить</h1>
+      <p class="muted">
+        Рецепты подобраны по продуктам, которые есть у вас дома.
+      </p>
+    </div>
+    <a class="secondary-link" routerLink="/products">← Мои продукты</a>
+  </header>
+
+  @if (isAdmin()) {
+    @if (topRecipe(); as top) {
+      <div class="admin-stats">
+        <span>Всего выборов: <strong>{{ totalPicks() }}</strong></span>
+        <span>
+          Лидер: <strong>{{ top.recipe.title }}</strong>
+          ({{ top.recipe.pickCount ?? 0 }})
+        </span>
+      </div>
+    }
+  }
+
+  <div class="filters">
+    <button
+      type="button"
+      class="chip"
+      [class.active]="activeCategory() === null"
+      (click)="setCategory(null)"
+    >
+      Все
+    </button>
+
+    @for (category of categories; track category) {
+      <button
+        type="button"
+        class="chip"
+        [class.active]="activeCategory() === category"
+        (click)="setCategory(category)"
+      >
+        {{ category }}
+      </button>
+    }
+  </div>
+
+  <ng-template #recipeCard let-match>
+    <article class="recipe" [class.open]="isExpanded(match.recipe.id)">
+      <div class="recipe-head">
+        <div class="recipe-title">
+          <h3>
+            {{ match.recipe.title }}
+            @if (isPopular(match)) {
+              <span class="popular">Популярное</span>
+            }
+          </h3>
+          <div class="meta">
+            <span>{{ match.recipe.cookingTimeMin }} мин</span>
+            @for (tag of match.recipe.tags; track tag) {
+              <span class="tag">{{ tag }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="recipe-score">
+          <span class="percent" [class.full]="match.percent === 100">
+            {{ match.percent }}%
+          </span>
+          <button
+            type="button"
+            class="expand"
+            [attr.aria-expanded]="isExpanded(match.recipe.id)"
+            (click)="toggle(match.recipe.id)"
+          >
+            {{ isExpanded(match.recipe.id) ? 'Свернуть' : 'Развернуть' }}
+          </button>
+        </div>
+      </div>
+
+      @if (match.almostReady && match.percent < 100) {
+        <p class="missing">
+          Не хватает: <strong>{{ missingNames(match) }}</strong>
+        </p>
+      }
+
+      @if (isExpanded(match.recipe.id)) {
+        <div class="recipe-body">
+          <h4>Ингредиенты</h4>
+          <ul>
+            @for (ingredient of match.recipe.ingredients; track ingredient.productId) {
+              <li>
+                <span>{{ productName(ingredient.productId) }}</span>
+                <span class="amount">{{ ingredient.amount }}</span>
+              </li>
+            }
+          </ul>
+
+          <h4>Приготовление</h4>
+          <ol>
+            @for (step of match.recipe.steps; track $index) {
+              <li>{{ step }}</li>
+            }
+          </ol>
+
+          <div class="pick-row">
+            <button
+              type="button"
+              class="pick-button"
+              (click)="pickRecipe(match.recipe.id)"
+            >
+              Приготовить этот рецепт
+            </button>
+
+            <span class="pick-count">
+              Выбрано раз: {{ match.recipe.pickCount ?? 0 }}
+            </span>
+          </div>
+        </div>
+      }
+    </article>
+  </ng-template>
+
+  @if (!loaded()) {
+    <p class="muted">Подбираем рецепты…</p>
+  } @else {
+    <section class="section">
+      <h2>
+        Можно готовить сейчас
+        <span class="count">{{ fullMatches().length }}</span>
+      </h2>
+
+      @for (match of fullMatches(); track match.recipe.id) {
+        <ng-container
+          [ngTemplateOutlet]="recipeCard"
+          [ngTemplateOutletContext]="{ $implicit: match }"
+        />
+      } @empty {
+        <p class="muted">Пока нет рецептов, для которых есть все продукты.</p>
+      }
+    </section>
+
+    <section class="section">
+      <h2>
+        Не хватает всего 1 ингредиента
+        <span class="count">{{ almostReadyMatches().length }}</span>
+      </h2>
+
+      @for (match of almostReadyMatches(); track match.recipe.id) {
+        <ng-container
+          [ngTemplateOutlet]="recipeCard"
+          [ngTemplateOutletContext]="{ $implicit: match }"
+        />
+      } @empty {
+        <p class="muted">Таких рецептов сейчас нет.</p>
+      }
+    </section>
+
+    <section class="section">
+      <h2>
+        Остальное
+        <span class="count">{{ otherMatches().length }}</span>
+      </h2>
+
+      <details class="other">
+        <summary>Показать рецепты, для которых нужно докупить продукты</summary>
+
+        <div class="other-list">
+          @for (match of otherMatches(); track match.recipe.id) {
+            <ng-container
+              [ngTemplateOutlet]="recipeCard"
+              [ngTemplateOutletContext]="{ $implicit: match }"
+            />
+          } @empty {
+            <p class="muted">Других рецептов нет.</p>
+          }
+        </div>
+      </details>
+    </section>
+  }
+</div>

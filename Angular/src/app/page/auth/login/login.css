@@ -1,0 +1,140 @@
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: 20px 0 48px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 410px;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(61, 48, 33, 0.06);
+}
+
+h1 {
+  margin-bottom: 4px;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.muted {
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: #5d554c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  padding: 11px 12px;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  background: #fffdfa;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+}
+
+.field input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(47, 125, 79, 0.12);
+}
+
+.field-error {
+  color: #b23c2e;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.error {
+  margin: 4px 0 14px;
+  padding: 9px 11px;
+  color: #8c2f24;
+  font-size: 13px;
+  background: #fff0ed;
+  border: 1px solid #f0c6be;
+  border-radius: 8px;
+}
+
+button {
+  width: 100%;
+  padding: 11px 14px;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  background: var(--green);
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #276b43;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.switch {
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.quick-login {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.quick-login button {
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  background: #fffdfa;
+  border: 1px solid var(--line);
+}
+
+.quick-login button:hover:not(:disabled) {
+  background: #f6f2ea;
+  border-color: #d9cfbf;
+}
+
+.switch a {
+  color: var(--green);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+@media (max-width: 560px) {
+  .auth-page {
+    padding-top: 4px;
+  }
+
+  .auth-card {
+    padding: 22px 18px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}

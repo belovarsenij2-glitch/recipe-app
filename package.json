@@ -1,0 +1,20 @@
+{
+  "name": "recipe-app",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && npm --prefix backend install && npm --prefix Angular install",
+    "dev": "npm run dev:stop --silent && concurrently -n db,api,web -c yellow,green,cyan \"json-server --watch backend/data/db.json --port 3001 --middlewares backend/json-server.middleware.js\" \"npm --prefix backend run start:dev\" \"npm --prefix Angular start\"",
+    "dev:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File stop-dev.ps1",
+    "dev:db": "json-server --watch backend/data/db.json --port 3001 --middlewares backend/json-server.middleware.js",
+    "dev:api": "npm --prefix backend run start:dev",
+    "dev:web": "npm --prefix Angular start",
+    "start:db": "json-server backend/data/db.json --port 3001 --middlewares backend/json-server.middleware.js",
+    "deploy": "bash deploy/setup.sh",
+    "deploy:update": "bash deploy/deploy.sh"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "json-server": "0.17.4"
+  }
+}
