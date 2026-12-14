@@ -94,8 +94,9 @@ npm run dev:stop
 (`fileReplacements`), поэтому `ng build` всегда берёт продовый адрес, а
 `http.ts` просто читает `environment.apiUrl`.
 
-Если сервис в Render называется иначе — меняется одна строка в
-`environment.production.ts`, затем коммит и пуш.
+Если сервис в Render называется иначе — не обязательно править код: на
+Static Site задайте переменную окружения `API_URL`, и `npm run build` (через
+`scripts/set-env.js`) сам подставит адрес в `environment.production.ts`.
 
 ## Деплой на Render
 
@@ -108,6 +109,11 @@ npm run dev:stop
 | Root Directory | `Angular` |
 | Build Command | `npm ci && npm run build` |
 | Publish Directory | `dist/recipe-app/browser` |
+
+Переменная окружения (Environment):
+
+- `API_URL` — публичный адрес backend, например
+  `https://recipe-api-xxxx.onrender.com`.
 
 После создания обязательно добавить в **Redirects/Rewrites**:
 
@@ -126,17 +132,24 @@ npm run dev:stop
 | Build Command | `npm ci && npm run build` |
 | Start Command | `npm run start:prod` |
 
+`start:prod` поднимает **оба** процесса в одном сервисе: json-server на
+внутреннем порту 3001 и NestJS на порту из `PORT`. Отдельная база данных
+Rendera (Postgres) проекту не нужна — хранилище остаётся файловым
+`backend/data/db.json`.
+
 Переменные окружения:
 
 - `JWT_SECRET` — случайная строка;
 - `CORS_ORIGINS` — адрес сайта, например `https://recipe-app.onrender.com`
-  (если не задан, разрешены `http://localhost:4200` и
-  `https://recipe-app.onrender.com`);
-- `PORT` подставляет сам Render, `main.ts` его читает.
+  (если не задан, разрешены `http://localhost:4200`, любой `*.onrender.com` и
+  `https://recipe-app.onrender.com`).
 
-Backend читает данные из json-server по `JSON_SERVER_URL` (по умолчанию
-`http://localhost:3001`). На Render json-server нужно запускать в том же
-сервисе или отдельно и указывать его адрес в `JSON_SERVER_URL`.
+Backend читает данные из json-server по `JSON_SERVER_URL`
+(по умолчанию `http://127.0.0.1:3001`).
+
+Проверка после деплоя: `https://<backend>/products` должен вернуть JSON
+массив продуктов. Файловая система на Render эфемерная, поэтому
+регистрации и отметки продуктов сбрасываются при каждом деплое.
 
 ### Cookie при разных доменах
 

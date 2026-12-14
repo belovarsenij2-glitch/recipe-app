@@ -41,7 +41,7 @@ export interface MatchResultType {
   almostReady: boolean;
 }
 
-const JSON_SERVER_URL = process.env.JSON_SERVER_URL ?? 'http://localhost:3001';
+const JSON_SERVER_URL = process.env.JSON_SERVER_URL ?? 'http://127.0.0.1:3001';
 
 @Injectable()
 export class DatabaseService {
