@@ -103,7 +103,14 @@ Angular, а не уходили в API при обновлении страни�
 ### 2. Проект на сервере
 
 ```bash
-git clone <репозиторий> ~/recipe-app
+git clone https://github.com/belovarsenij2-glitch/recipe-app.git ~/recipe-app
+```
+
+Подключение к серверу (ключ создан локально, публичная часть загружена
+в Oracle на шаге «Add SSH keys»):
+
+```bash
+ssh -i ~/.ssh/oracle_recipe_key ubuntu@<публичный_IP>
 ```
 
 Если git-репозитория ещё нет, папку можно загрузить через `scp`/`rsync`,
